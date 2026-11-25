@@ -311,6 +311,14 @@ export function shellNightLight(bay, m) {
   const glow = new THREE.PointLight(0xffcdab, 0.24, 3.1, 2);
   glow.position.set(0.04, 0.23, 0.41);
   lamp.add(glow);
+  return {
+    center: lamp.localToWorld(new THREE.Vector3(0, 0.18, 0.09)),
+    setBrightness(amount) {
+      pearl.emissiveIntensity = 0.41 + 2.4 * amount;
+      nacre.emissiveIntensity = 0.07 + 0.78 * amount;
+      glow.intensity = 0.24 + 1.8 * amount;
+    },
+  };
 }
 
 export function moonChime(scene, m) {

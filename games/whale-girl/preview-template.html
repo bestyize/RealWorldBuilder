@@ -135,6 +135,14 @@
       .book-leaf .leaf { margin-bottom: 6px; }
       .found-object { padding: 10px 20px 16px; background: none; }
     }
+    #tide-watch { position: fixed; inset: auto 0 0; width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; color: #fff8e9; text-align: center; padding: 42px 12px max(14px,env(safe-area-inset-bottom)); background: linear-gradient(transparent,#15233be6 38%); }
+    #tide-watch::backdrop { background: transparent; }
+    body:has(#tide-watch[open]) :is(.dock,.tools,.mast) { visibility: hidden; }
+    #tide-watch h2 { margin: 0; font-size: 24px; color: #ffe2aa; }
+    #tide-watch p { max-width: 42em; margin: 8px auto 12px; line-height: 1.65; font-size: 16px; }
+    #tide-watch p:empty { display: none; }
+    #tide-watch button { min-height: 40px; margin: 2px; padding: 6px 13px; background: #243851df; color: #fff2d6; border: 1px solid #bfb096; border-radius: 5px; }
+    @media (max-width: 400px) { .dock .actions { flex-wrap: wrap; justify-content: center; } .dock .action { padding-inline: 6px; } }
   </style>
 </head>
 <body data-opening="film">
@@ -159,8 +167,15 @@
   </div>
   <div class="dock">
     <div class="dock-text"><p id="status" role="status">正在打开书房…</p><p class="hint">点地板散步，拖动画面环顾。</p></div>
-    <div class="actions"><button type="button" id="reading" class="action" disabled>窗边读书</button><button type="button" id="writing" class="action" disabled>书桌写信</button><button type="button" id="shelf" class="action" disabled>书架抽书</button></div>
+    <div class="actions"><button type="button" id="reading" class="action" disabled>窗边读书</button><button type="button" id="tide" class="action" disabled>窗边听潮</button><button type="button" id="writing" class="action" disabled>书桌写信</button><button type="button" id="shelf" class="action" disabled>书架抽书</button></div>
   </div>
+  <dialog id="tide-watch" aria-label="窗边听潮">
+    <h2>溟月</h2><p role="status"></p>
+    <button type="button" data-signal>点亮贝壳灯</button>
+    <button type="button" data-ask>你怎么认出末班船的？</button>
+    <button type="button" data-quiet>再听一会儿</button>
+    <button type="button" data-leave>起身回书房</button>
+  </dialog>
   <dialog id="keepsake" aria-labelledby="book-title">
     <div class="spread">
       <section class="book-leaf"><p class="leaf"></p><h2 id="book-title"></h2><p class="find-line"></p></section>

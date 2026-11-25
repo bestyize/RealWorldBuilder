@@ -5,12 +5,14 @@ import { takeEmbeddedModel } from '../../src/embedded-data.js';
 import { createRoom, floorLimits, stations } from './room.js';
 import { installEyelids } from './eyelids.js';
 import { keepsakeReader } from './keepsakes.js';
+import { tideWatch } from './tide.js';
 import { storyOpening } from './opening.js';
 
 const canvas = document.querySelector('#world');
 const status = document.querySelector('#status');
 const readingButton = document.querySelector('#reading');
 const writingButton = document.querySelector('#writing');
+const tideButton = document.querySelector('#tide');
 const shelfButton = document.querySelector('#shelf');
 const viewButtons = document.querySelectorAll('[data-camera]');
 const about = document.querySelector('#about');
@@ -138,6 +140,7 @@ const messages = {
   walking: '正在散步',
   approach: '正走向窗边的长椅',
   deskApproach: '正走向写字桌',
+  listening: '在窗边听潮',
   sit: '坐下，翻开书',
   reading: '正在窗边读书',
   writing: '正在书桌前写信',
@@ -175,13 +178,13 @@ async function enterRoom() {
     renderer.render(scene, view.camera);
     return room;
   });
-  const [gltf, { shadow, chime, shelfBooks }] = await Promise.all([character, environment]);
+  const [gltf, { shadow, chime, shelfBooks, shellLamp, harbor }] = await Promise.all([character, environment]);
   shadow.visible = true;
   actor.add(gltf.scene);
   const mixer = new THREE.AnimationMixer(gltf.scene);
   const parts = [];
   gltf.scene.traverse((part) => parts.push(part));
-  const clips = ['idle', 'walk', 'read', stations.seat.clip, stations.desk.clip].map((name) => {
+  const clips = ['idle', 'walk', 'read', stations.tide.clip, stations.seat.clip, stations.desk.clip].map((name) => {
     const clip = THREE.AnimationClip.findByName(gltf.animations, name);
     if (!clip) throw new Error('模型缺少动作 ' + name);
     return clip;
@@ -224,6 +227,11 @@ async function enterRoom() {
     moveTo(-4.36, -1.48);
     shelfButton.focus({ preventScroll: true });
   });
+  const tide = tideWatch(reducedMotion, shellLamp, harbor, () => {
+    revealed = false;
+    moveTo(0.66, -2.6);
+    tideButton.focus({ preventScroll: true });
+  });
   function chooseBook(index) {
     chosenBook = index;
     visit('shelf');
@@ -243,6 +251,7 @@ async function enterRoom() {
       THREE.MathUtils.clamp(z, floorLimits.back, floorLimits.front)
     );
     readingButton.textContent = station === 'seat' ? '离开长椅' : '窗边读书';
+    tideButton.textContent = station === 'tide' ? '离开窗边' : '窗边听潮';
     writingButton.textContent = station === 'desk' ? '离开书桌' : '书桌写信';
     if (showPin) {
       pin.position.set(target.x, 0.029, target.y);
@@ -251,16 +260,19 @@ async function enterRoom() {
   }
   function visit(name) {
     held.clear();
+    if (name === 'tide') tide.prepare();
     moveTo(...stations[name].approach, name);
   }
   function toggleStation(name) {
     if (destination === name) {
       held.clear();
-      moveTo(name === 'seat' ? -0.28 : 2.92, name === 'seat' ? -2.18 : 1.03);
+      if (name === 'desk') moveTo(2.92, 1.03);
+      else moveTo(-0.28, -2.18);
     } else visit(name);
   }
   for (const [name, button] of [
     ['seat', readingButton],
+    ['tide', tideButton],
     ['desk', writingButton],
   ]) {
     button.disabled = false;
@@ -307,7 +319,7 @@ async function enterRoom() {
       state(
         destination === 'shelf'
           ? 'shelfApproach'
-          : destination === 'seat'
+          : destination === 'seat' || destination === 'tide'
             ? 'approach'
             : destination === 'desk'
               ? 'deskApproach'
@@ -338,9 +350,15 @@ async function enterRoom() {
       occupied = destination;
       const s = stations[occupied];
       settled = Math.min(1, settled + dt / 0.5);
-      turn(s.yaw, dt);
+      turn(s.yaw - (occupied === 'tide' ? tide.lookToBoat : 0), dt);
       play(s.clip);
-      state(occupied === 'desk' ? 'writing' : settled < 1 ? 'sit' : 'reading');
+      if (occupied === 'tide') {
+        state('listening');
+        if (settled === 1 && !revealed && !about.open) {
+          revealed = true;
+          tide.show();
+        }
+      } else state(occupied === 'desk' ? 'writing' : settled < 1 ? 'sit' : 'reading');
     } else {
       play('idle');
       state('idle');
@@ -366,7 +384,7 @@ async function enterRoom() {
       shelfBooks[i].rotation.z = -0.18 * reach;
     }
     shadow.position.set(actor.position.x, 0.025, actor.position.z + 0.01);
-    shadow.material.opacity = occupied === 'seat' ? 0.52 * (1 - settled * 0.84) : 0.52;
+    shadow.material.opacity = (occupied === 'seat' || occupied === 'tide') ? 0.52 * (1 - settled * 0.84) : 0.52;
     mixer.update(dt);
     if (occupied === 'desk' && destination === 'desk' && settled > 0.9) {
       pencil.getWorldPosition(paperPoint);
@@ -456,7 +474,7 @@ async function enterRoom() {
     moveTo(hit.x, hit.z);
   });
   window.addEventListener('keydown', (event) => {
-    if (opening.active || about.open || reader.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+    if (opening.active || about.open || reader.open || tide.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
       return;
     if (directions[event.key]) {
       event.preventDefault();
@@ -485,12 +503,16 @@ async function enterRoom() {
     previous = time;
     update(dt);
     if (!reducedMotion) {
+      harbor.seconds.value += dt;
       chimeTime += dt;
       chime.rotation.z = 0.065 * Math.sin(chimeTime * 0.84);
       chime.rotation.y = -0.12 + 0.11 * Math.sin(chimeTime * 0.53);
     }
     view.steer(dt);
-    renderer.render(scene, opening.frame(elapsed, view.camera, view.controls.target));
+    const camera = opening.active
+      ? opening.frame(elapsed, view.camera, view.controls.target)
+      : tide.frame(dt, view.camera, view.controls.target);
+    renderer.render(scene, camera);
   });
 }
 

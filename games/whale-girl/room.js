@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { moonlitHarbor } from './harbor.js';
 import harborUrl from './moonrise-harbor.jpg';
 import rugUrl from './whale-tapestry.jpg';
 import {
@@ -45,9 +46,16 @@ export const stations = {
     yaw: 0.08,
     hit: [
       [-1.48, 0.05, -4.53],
-      [1.48, 0.94, -3.8],
+      [0.30, 0.94, -3.8],
     ],
     clip: 'bench-read',
+  },
+  tide: {
+    approach: [0.66, -3.29],
+    pose: [0.52, 0.308, -3.98],
+    yaw: -1.67,
+    hit: [[0.30, 0.05, -4.53], [1.48, 0.94, -3.8]],
+    clip: 'bench',
   },
   desk: {
     paperY: 0.88 * deskHeightScale,
@@ -231,8 +239,7 @@ function arch(g, x, bottom, z, w, h, mat, uvRange) {
   item.castShadow = false;
   return item;
 }
-function windows(g, m, harbor) {
-  const sky = new THREE.MeshBasicMaterial({ map: harbor, toneMapped: false });
+function windows(g, m, sky) {
   for (const x of [-2.38, 0, 2.38]) {
     arch(g, x, 0.96, 0.1, 2.35, 3.52, m.walnut);
     arch(g, x, 1.015, 0.115, 2.25, 3.4, m.honey);
@@ -628,9 +635,10 @@ export async function createRoom(scene) {
     part.castShadow = false;
   });
   const bay = group(back, 0, 0, 0.15);
-  windows(bay, m, harbor);
+  const sky = moonlitHarbor(harbor);
+  windows(bay, m, sky);
   dressWindows(bay, m);
-  shellNightLight(bay, m);
+  const shellLamp = shellNightLight(bay, m);
   for (const [x, seed] of [
     [-4.92, 3],
     [4.92, 8],
@@ -710,5 +718,5 @@ export async function createRoom(scene) {
   const chime = moonChime(scene, m);
   const shadow = floorPlane(scene, 1.04, 0.66, contactMat.clone(), 0, 0.025, 0);
   shadow.renderOrder = 2;
-  return { shadow, chime, shelfBooks };
+  return { shadow, chime, shelfBooks, shellLamp, harbor: sky.uniforms };
 }
