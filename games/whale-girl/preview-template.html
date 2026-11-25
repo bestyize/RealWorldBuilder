@@ -88,6 +88,10 @@
       #status { font-size: 13px; } .hint { font-size: 10px; white-space: normal; }
       .action { min-height: 42px; padding: 0 9px; font-size: 13px; }
     }
+    @media (max-width: 420px) {
+      .mast h1 { font-size: 20px; }
+      .views button, .credit-button { padding-inline: 6px; }
+    }
     @media (max-height: 500px) {
       .mast { top: max(7px,env(safe-area-inset-top)); padding: 5px 12px; } .mast h1 { font-size: 20px; }
       .mast p,.hint { display: none; }
@@ -162,7 +166,7 @@
   <canvas id="world" tabindex="0" aria-label="鲸鱼娘的海边书房。点地板或用方向键散步，R 在窗边读书，E 去书桌写信，B 去书架抽书，V 切换镜头。"></canvas>
   <header class="mast"><h1>潮汐书房</h1><p>鲸鱼娘的海湾夜读</p></header>
   <div class="tools">
-    <div class="views" role="group" aria-label="镜头"><button type="button" data-camera="wide" aria-pressed="true">全景</button><button type="button" data-camera="follow" aria-pressed="false">跟随</button></div>
+    <div class="views" role="group" aria-label="镜头"><button type="button" data-camera="wide" aria-pressed="true">全景</button><button type="button" data-camera="follow" aria-pressed="false">跟随</button><button type="button" data-camera="free" aria-pressed="false" title="拖动环绕角色，滚轮或双指缩放">自由</button></div>
     <button type="button" id="credits" class="credit-button">署名</button>
   </div>
   <div class="dock">

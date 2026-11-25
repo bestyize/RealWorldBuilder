@@ -168,7 +168,9 @@ function palette() {
 
 // Bake shared shapes into instances so the book spines and mouldings stay inexpensive to draw.
 function batchRoom(root) {
-  root.updateMatrixWorld(true);
+  root.updateWorldMatrix(true, true);
+  const local = root.matrixWorld.clone().invert();
+  const matrix = new THREE.Matrix4();
   const batches = new Map();
   root.traverse((item) => {
     if (!item.isMesh || item.material.transparent) return;
@@ -183,7 +185,7 @@ function batchRoom(root) {
     batch.castShadow = first.castShadow;
     batch.receiveShadow = first.receiveShadow;
     items.forEach((item, i) => {
-      batch.setMatrixAt(i, item.matrixWorld);
+      batch.setMatrixAt(i, matrix.multiplyMatrices(local, item.matrixWorld));
       item.removeFromParent();
     });
     batch.computeBoundingSphere();
@@ -615,10 +617,15 @@ export async function createRoom(scene) {
   harbor.repeat.x = 6.795 / 3.2 / (harbor.image.width / harbor.image.height);
   harbor.offset.x = (1 - harbor.repeat.x) * 0.12;
   const floor = new THREE.MeshStandardMaterial({ map: parquet(), roughness: 0.84 });
-  floorPlane(root, 12.5, 17.5, floor, 0, 0, 4.0);
+  const ground = group(root, 0, 0, 0);
+  floorPlane(ground, 12.5, 17.5, floor, 0, 0, 4.0);
   const back = group(root, 0, 0, -4.66),
     left = group(root, -6.18, 0, 4, Math.PI / 2),
     right = group(root, 6.18, 0, 4, -Math.PI / 2);
+  const front = group(root, 0, 0, 12.7, Math.PI);
+  panelWall(front, 12.44, true, m);
+  door(group(front, 0, 0, .03), m);
+  frame(front, 3.1, 2.6, 1.5, 1.2, m, m.chart);
   panelWall(back, 12.44, true, m);
   panelWall(left, 17.54, false, m);
   panelWall(right, 17.54, false, m);
@@ -670,12 +677,12 @@ export async function createRoom(scene) {
   plant(group(root, 5.59, 0, 4.58), m, 1.15);
 
   const rugM = new THREE.MeshStandardMaterial({ map: tapestry, roughness: 1 });
-  floorPlane(root, 6.42, 3.52, rugM, -0.19, 0.008, 0.69);
+  floorPlane(ground, 6.42, 3.52, rugM, -0.19, 0.008, 0.69);
   for (const side of [-1, 1])
     for (let i = 0; i < 95; i++) {
       const length = 0.052 + 0.018 * Math.sin(i * 1.71);
       box(
-        root,
+        ground,
         -0.19 + side * (3.21 + length * 0.46),
         0.005,
         -1.035 + i * 0.0367,
@@ -685,8 +692,8 @@ export async function createRoom(scene) {
         m.piping
       );
     }
-  for (const z of [-3.64, 4.33]) box(root, 0, 0.006, z, 11.85, 0.01, 0.042, m.walnut);
-  for (const x of [-5.78, 5.78]) box(root, x, 0.006, 0.34, 0.04, 0.01, 8.02, m.walnut);
+  for (const z of [-3.64, 4.33]) box(ground, 0, 0.006, z, 11.85, 0.01, 0.042, m.walnut);
+  for (const x of [-5.78, 5.78]) box(ground, x, 0.006, 0.34, 0.04, 0.01, 8.02, m.walnut);
   const shade = paintedTexture(96, 96, (c) => {
     const v = c.createRadialGradient(48, 48, 2, 48, 48, 46);
     v.addColorStop(0, '#30241de3');
@@ -709,14 +716,43 @@ export async function createRoom(scene) {
     [4.97, 0.88, 1.85, 3.6],
     [-5.66, -1.61, 1.4, 5.0],
   ]) {
-    floorPlane(root, w, d, contactMat, x, 0.014, z);
+    floorPlane(ground, w, d, contactMat, x, 0.014, z);
   }
-  const light = floorPlane(root, 8.3, 5.9, floorLight(), -0.36, 0.02, -1.42);
+  const light = floorPlane(ground, 8.3, 5.9, floorLight(), -0.36, 0.02, -1.42);
   light.renderOrder = 1;
+  const keepsakeShelf = shelfBooks[0].parent;
   for (const book of shelfBooks) scene.attach(book);
-  batchRoom(root);
+  // Keep architectural sections and individual furnishings independently removable
+  // while still instancing the repeated spines and mouldings within each section.
+  const architecture = new Set([front, back, left, right, roof, ground]);
+  const furniture = root.children.filter(item => !architecture.has(item)).map(item => ({
+    item, bounds: new THREE.Box3().setFromObject(item),
+  }));
+  for (const section of root.children) batchRoom(section);
+  front.visible = false;
   const chime = moonChime(scene, m);
   const shadow = floorPlane(scene, 1.04, 0.66, contactMat.clone(), 0, 0.025, 0);
   shadow.renderOrder = 2;
-  return { shadow, chime, shelfBooks, shellLamp, harbor: sky.uniforms };
+  const ray = new THREE.Ray(), hit = new THREE.Vector3();
+  let wasFree = false;
+  function cutaway(eye, target, free) {
+    if (!free && !wasFree) return;
+    wasFree = free;
+    front.visible = free && eye.z < 12.4;
+    back.visible = !free || eye.z > -4.38;
+    left.visible = !free || eye.x > -5.95;
+    right.visible = !free || eye.x < 5.95;
+    ground.visible = !free || eye.y > .06;
+    roof.visible = !free || eye.y < 4.69;
+    ray.origin.copy(eye);
+    ray.direction.subVectors(target, eye).normalize();
+    const distance = eye.distanceToSquared(target);
+    for (const { item, bounds } of furniture) {
+      item.visible = !free || !(bounds.containsPoint(eye) ||
+        (ray.intersectBox(bounds, hit) && eye.distanceToSquared(hit) < distance));
+    }
+    // The three pullable books are animated separately from their shelf.
+    for (const book of shelfBooks) book.visible = keepsakeShelf.visible;
+  }
+  return { shadow, chime, shelfBooks, shellLamp, harbor: sky.uniforms, cutaway };
 }

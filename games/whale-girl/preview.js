@@ -52,6 +52,7 @@ function roomCamera(canvas, renderer, actor) {
   const wideFocus = new THREE.Vector3(-0.2, 1.16, -0.55);
   const framing = {
     wide: { distance: 12.85, angle: 0.065, tilt: 0.265, min: 10.0, max: 14.2 },
+    free: { distance: 4.7, angle: -0.66, tilt: 0.22, min: 1.7, max: 11 },
     follow: { distance: 4.65, angle: -0.47, tilt: 0.34, min: 3.15, max: 6.8 },
   };
   let mode;
@@ -63,7 +64,7 @@ function roomCamera(canvas, renderer, actor) {
       focus.x += pan * (actor.position.x - wideFocus.x);
       return focus;
     }
-    return focus.set(actor.position.x, 0.95 + actor.position.y * 0.4, actor.position.z - 0.12);
+    return focus.set(actor.position.x, 0.95 + actor.position.y * (mode === 'free' ? 1 : 0.4), actor.position.z - 0.12);
   }
   function fit() {
     const w = canvas.clientWidth,
@@ -85,6 +86,10 @@ function roomCamera(canvas, renderer, actor) {
       .multiplyScalar(snap || reducedMotion ? 1 : 1 - Math.exp(-6 * dt));
     controls.target.add(shift);
     camera.position.add(shift);
+    if (mode === 'free') {
+      controls.update(dt);
+      return;
+    }
     // Keep the eye on the room side of the wall when following the character into either aisle.
     const radius = Math.max(1, camera.position.distanceTo(controls.target)),
       angle = mode === 'wide' ? 0.2 : 0.82;
@@ -117,6 +122,12 @@ function roomCamera(canvas, renderer, actor) {
     controls.maxDistance = f.max;
     controls.minPolarAngle = mode === 'wide' ? 1.28 : 1.02;
     controls.maxPolarAngle = mode === 'wide' ? 1.39 : 1.47;
+    if (mode === 'free') {
+      controls.minAzimuthAngle = -Infinity;
+      controls.maxAzimuthAngle = Infinity;
+      controls.minPolarAngle = 0;
+      controls.maxPolarAngle = Math.PI;
+    }
     controls.target.copy(focusPoint());
     camera.position
       .set(horizontal * Math.sin(f.angle), distance * Math.sin(tilt), horizontal * Math.cos(f.angle))
@@ -130,7 +141,9 @@ function roomCamera(canvas, renderer, actor) {
   select(canvas.clientWidth / canvas.clientHeight < 0.78 ? 'follow' : 'wide');
   window.addEventListener('resize', fit);
   viewButtons.forEach((button) => button.addEventListener('click', () => choose(button.dataset.camera)));
-  return { camera, controls, steer, toggle: () => choose(mode === 'wide' ? 'follow' : 'wide') };
+  const views = Array.from(viewButtons, button => button.dataset.camera);
+  return { camera, controls, steer, get free() { return mode === 'free'; },
+    toggle: () => choose(views[(views.indexOf(mode) + 1) % views.length]) };
 }
 
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -178,7 +191,7 @@ async function enterRoom() {
     renderer.render(scene, view.camera);
     return room;
   });
-  const [gltf, { shadow, chime, shelfBooks, shellLamp, harbor }] = await Promise.all([character, environment]);
+  const [gltf, { shadow, chime, shelfBooks, shellLamp, harbor, cutaway }] = await Promise.all([character, environment]);
   shadow.visible = true;
   actor.add(gltf.scene);
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -512,6 +525,7 @@ async function enterRoom() {
     const camera = opening.active
       ? opening.frame(elapsed, view.camera, view.controls.target)
       : tide.frame(dt, view.camera, view.controls.target);
+    cutaway(camera.position, view.controls.target, view.free && camera === view.camera);
     renderer.render(scene, camera);
   });
 }
