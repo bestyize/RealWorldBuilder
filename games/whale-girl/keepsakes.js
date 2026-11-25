@@ -248,6 +248,7 @@ export function keepsakeReader(onReturn) {
   const conversation = dialog.querySelector('.conversation');
   const questions = conversation.querySelector('.questions');
   const reply = conversation.querySelector('.reply');
+  let lastBook;
   function turn(back) {
     card.dataset.back = String(back);
     card.setAttribute('aria-pressed', String(back));
@@ -259,11 +260,13 @@ export function keepsakeReader(onReturn) {
   dialog.addEventListener('close', onReturn);
   return {
     count: books.length,
+    get lastBook() { return lastBook; },
     get open() {
       return dialog.open;
     },
     show(index) {
       const current = books[index];
+      lastBook = current;
       conversation.hidden = true;
       reply.textContent = '';
       questions.replaceChildren(...current.conversation.map(([question, answer]) => {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { windowChat } from './window-chat.js';
 
 function surfSound() {
   let audio, volume;
@@ -35,7 +36,7 @@ function surfSound() {
   };
 }
 
-export function tideWatch(reducedMotion, shellLamp, harbor, leave) {
+export function tideWatch(reducedMotion, shellLamp, harbor, actor, getBook, leave) {
   const panel = document.querySelector('#tide-watch');
   const line = panel.querySelector('p');
   const ask = panel.querySelector('[data-ask]');
@@ -55,9 +56,15 @@ export function tideWatch(reducedMotion, shellLamp, harbor, leave) {
   let blend = 0;
   let signalTime = null;
   const smooth = THREE.MathUtils.smoothstep;
+  const talk = panel.querySelector('[data-talk]');
+  const actorBounds = new THREE.Sphere(new THREE.Vector3(), .63);
+  let signalSeen = false;
+  const chat = windowChat(panel, getBook, sitQuietly);
+  talk.onclick = () => chat.open(signalSeen);
 
   function sendSignal() {
     if (signal.hidden || !panel.open) return;
+    talk.hidden = true;
     signalTime = 0;
     signal.hidden = ask.hidden = quiet.hidden = true;
     speaker.hidden = false;
@@ -68,11 +75,13 @@ export function tideWatch(reducedMotion, shellLamp, harbor, leave) {
   // A modal sends clicks on the scene behind it to the dialog's backdrop.
   // Use the rendered tide camera so the shell itself also works as a touch target.
   panel.addEventListener('click', (event) => {
-    if (event.target !== panel || signal.hidden || !blend) return;
+    if (event.target !== panel || chat.active || signalTime !== null || !blend) return;
     const rect = canvas.getBoundingClientRect();
     pointer.set(2 * (event.clientX - rect.left) / rect.width - 1, 1 - 2 * (event.clientY - rect.top) / rect.height);
     raycaster.setFromCamera(pointer, shot);
-    if (raycaster.ray.intersectsSphere(lampBounds)) sendSignal();
+    actorBounds.center.copy(actor.position).y += .85;
+    if (raycaster.ray.intersectsSphere(actorBounds)) chat.open(signalSeen);
+    else if (raycaster.ray.intersectsSphere(lampBounds)) sendSignal();
   });
   function updateSignal(dt) {
     if (signalTime === null) {
@@ -89,7 +98,8 @@ export function tideWatch(reducedMotion, shellLamp, harbor, leave) {
     if (t >= 7.3) {
       signalTime = null;
       line.textContent = '一长，一短。嗯，他看见你了。';
-      quiet.hidden = false;
+      quiet.hidden = talk.hidden = false;
+      signalSeen = true;
     }
   }
   ask.onclick = () => {
@@ -98,15 +108,17 @@ export function tideWatch(reducedMotion, shellLamp, harbor, leave) {
     ask.hidden = true;
     quiet.focus();
   };
-  quiet.onclick = () => {
+  function sitQuietly() {
     speaker.hidden = true;
     line.textContent = '';
     ask.hidden = true;
     quiet.hidden = true;
-    exit.focus();
-  };
+    talk.focus({ preventScroll: true });
+  }
+  quiet.onclick = sitQuietly;
   exit.onclick = () => panel.close();
   panel.addEventListener('close', () => {
+    chat.close();
     signalTime = null;
     shellLamp.setBrightness(0);
     harbor.reply.value = 0;
@@ -118,10 +130,12 @@ export function tideWatch(reducedMotion, shellLamp, harbor, leave) {
     prepare: sound.prepare,
     get open() { return panel.open; },
     get lookToBoat() {
+      if (chat.active && !reducedMotion) return -.27;
       if (signalTime === null || reducedMotion) return 0;
       return .46 * smooth(signalTime, .5, 2.0) * (1 - smooth(signalTime, 6.6, 7.3));
     },
-    show() {
+    show(startChat) {
+      talk.hidden = false;
       speaker.hidden = false;
       ask.hidden = false;
       quiet.hidden = false;
@@ -129,6 +143,7 @@ export function tideWatch(reducedMotion, shellLamp, harbor, leave) {
       line.textContent = '末班船来了。平时我都用窗台的贝壳灯跟船长打招呼。今天换你，好吗？';
       panel.showModal();
       sound.fade(!document.hidden);
+      if (startChat) chat.open(signalSeen);
     },
     frame(dt, gameCamera, target) {
       updateSignal(dt);

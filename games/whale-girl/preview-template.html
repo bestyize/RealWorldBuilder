@@ -147,6 +147,17 @@
     #tide-watch p:empty { display: none; }
     #tide-watch button { min-height: 40px; margin: 2px; padding: 6px 13px; background: #243851df; color: #fff2d6; border: 1px solid #bfb096; border-radius: 5px; }
     @media (max-width: 400px) { .dock .actions { flex-wrap: wrap; justify-content: center; } .dock .action { padding-inline: 6px; } }
+    .chat-content, [data-pause-chat], #tide-watch[data-chatting] > :is([data-talk],[data-quiet],[data-ask],[data-signal]) { display: none; }
+    #tide-watch[data-chatting] .chat-content { display: block; }
+    #tide-watch[data-chatting] [data-pause-chat] { display: inline-block; }
+    #tide-watch[data-chatting] { max-height: 75dvh; overflow-y: auto; }
+    .chat-compose { display: flex; gap: 6px; max-width: 34rem; margin: 6px auto; }
+    .chat-compose input { flex: 1; min-width: 0; border: 1px solid #bfb096; border-radius: 5px; background: #172941ed; color: #fff2d6; padding: 8px 12px; font: inherit; }
+    .chat-compose input::placeholder { color: #d4dce2; }
+    .chat-said, .chat-error { display: block; max-width: 40em; margin: 0 auto; color: #e1d7bf; overflow-wrap: anywhere; font-size: 13px; }
+    .chat-said { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .chat-error:empty, .chat-said:empty { display: none; }
+    #tide-watch .chat-topics button { min-height: 32px; font-size: 13px; }
   </style>
 </head>
 <body data-opening="film">
@@ -170,11 +181,18 @@
     <button type="button" id="credits" class="credit-button">署名</button>
   </div>
   <div class="dock">
-    <div class="dock-text"><p id="status" role="status">正在打开书房…</p><p class="hint">点地板散步，拖动画面环顾。</p></div>
+    <div class="dock-text"><p id="status" role="status">正在打开书房…</p><p class="hint">点溟月聊天，拖动画面环顾。</p></div>
     <div class="actions"><button type="button" id="reading" class="action" disabled>窗边读书</button><button type="button" id="tide" class="action" disabled>窗边听潮</button><button type="button" id="writing" class="action" disabled>书桌写信</button><button type="button" id="shelf" class="action" disabled>书架抽书</button></div>
   </div>
   <dialog id="tide-watch" aria-label="窗边听潮">
-    <h2>溟月</h2><p role="status"></p>
+    <h2>溟月</h2><div class="chat-content"><small class="chat-said"></small></div><p role="status"></p>
+    <div class="chat-content">
+      <div class="chat-topics" aria-label="可以聊的话题"></div>
+      <form class="chat-compose"><input aria-label="对溟月说" placeholder="对溟月说……" maxlength="400" autocomplete="off"><button type="submit">发送</button></form>
+      <small class="chat-error" role="status"></small>
+    </div>
+    <button type="button" data-pause-chat>一起坐会儿</button>
+    <button type="button" data-talk>和溟月聊聊</button>
     <button type="button" data-signal>点亮贝壳灯</button>
     <button type="button" data-ask>你怎么认出末班船的？</button>
     <button type="button" data-quiet>再听一会儿</button>

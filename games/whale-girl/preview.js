@@ -240,7 +240,8 @@ async function enterRoom() {
     moveTo(-4.36, -1.48);
     shelfButton.focus({ preventScroll: true });
   });
-  const tide = tideWatch(reducedMotion, shellLamp, harbor, () => {
+  let startChat = false;
+  const tide = tideWatch(reducedMotion, shellLamp, harbor, actor, () => reader.lastBook, () => {
     revealed = false;
     moveTo(0.66, -2.6);
     tideButton.focus({ preventScroll: true });
@@ -258,6 +259,7 @@ async function enterRoom() {
     status.textContent = messages[name];
   }
   function moveTo(x, z, station = null, showPin = true) {
+    startChat = false;
     destination = station;
     target.set(
       THREE.MathUtils.clamp(x, floorLimits.left, floorLimits.right),
@@ -369,7 +371,7 @@ async function enterRoom() {
         state('listening');
         if (settled === 1 && !revealed && !about.open) {
           revealed = true;
-          tide.show();
+          tide.show(startChat);
         }
       } else state(occupied === 'desk' ? 'writing' : settled < 1 ? 'sit' : 'reading');
     } else {
@@ -431,6 +433,7 @@ async function enterRoom() {
     raycaster.setFromCamera(pointer, view.camera);
     return raycaster.ray;
   }
+  const chatTarget = new THREE.Sphere(new THREE.Vector3(), .62);
   function stationAt(ray) {
     let near = Infinity,
       chosen = null;
@@ -442,6 +445,8 @@ async function enterRoom() {
         chosen = name;
       }
     }
+    chatTarget.center.copy(actor.position).y += .85;
+    if (ray.intersectSphere(chatTarget, hit) && ray.origin.distanceToSquared(hit) < near) return 'talk';
     return chosen;
   }
   let tap;
@@ -465,7 +470,10 @@ async function enterRoom() {
     const ray = rayAt(event),
       station = stationAt(ray);
     if (station) {
-      if (station === 'shelf' && ray.intersectPlane(shelfFace, hit)) {
+      if (station === 'talk') {
+        visit('tide');
+        startChat = true;
+      } else if (station === 'shelf' && ray.intersectPlane(shelfFace, hit)) {
         let nearest = 0;
         for (let i = 1; i < shelfOrigins.length; i++) {
           if (Math.abs(hit.y - shelfOrigins[i].y - 0.18) < Math.abs(hit.y - shelfOrigins[nearest].y - 0.18))
