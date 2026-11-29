@@ -9,7 +9,7 @@
     :root {
       color-scheme: light;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      color: #302b25;
+      color: #2c2722;
       background: #a49b8f;
     }
     * { box-sizing: border-box; }
@@ -29,18 +29,38 @@
       font: 500 clamp(23px, 3vw, 37px)/1.2 "STIX Two Text", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
       letter-spacing: .08em;
     }
+    #part-labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    [data-part] {
+      position: absolute; transform: translate(-50%, -100%); padding: 2px 6px;
+      border-radius: 3px; color: #352b22; background: #f5efe4ec;
+      font-size: 13px; font-weight: 550; line-height: 1.45; white-space: nowrap;
+    }
+    [data-part]::after {
+      content: ""; position: absolute; top: 100%; left: 50%; width: 1px;
+      height: clamp(10px, 2.5vh, 22px); background: #5c4b37b8;
+    }
+    @media (orientation: portrait) {
+      [data-part] { transform: translateY(-50%); }
+      [data-part]::after { top: 50%; left: auto; right: 100%; width: clamp(10px, 3vw, 18px); height: 1px; }
+    }
     footer {
-      position: absolute; inset: auto max(clamp(16px, 4.8vw, 66px), env(safe-area-inset-right))
+      position: absolute; z-index: 2; inset: auto max(clamp(16px, 4.8vw, 66px), env(safe-area-inset-right))
         max(clamp(19px, 4vw, 38px), env(safe-area-inset-bottom))
         max(clamp(16px, 4.8vw, 66px), env(safe-area-inset-left));
-      display: flex; gap: 12px; align-items: center; justify-content: space-between; pointer-events: none;
+      display: grid; grid-template: "gestures disassembly camera" auto / 1fr clamp(280px, 34vw, 360px) 1fr;
+      gap: 12px; align-items: center; pointer-events: none;
     }
-    .hint { margin: 0; font-size: 13px; font-weight: 450; }
+    .hint { grid-area: gestures; margin: 0; font-size: 13px; font-weight: 450; }
     .touch { display: none; }
     @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
-    .tools {
-      display: flex; pointer-events: auto; padding: 3px; align-items: center; border-radius: 24px;
+    .tools, .disassembly {
+      pointer-events: auto; padding: 3px; align-items: center; border-radius: 28px;
       border: 1px solid #5c514333; background: #f3eee6e8;
+    }
+    .tools { grid-area: camera; justify-self: end; display: flex; }
+    .disassembly {
+      grid-area: disassembly; display: grid; grid-template-columns: auto minmax(0, 1fr) 4ch;
+      gap: 10px; padding-right: 13px;
     }
     button {
       border: 0; min-width: 41px; height: 37px; padding: 0 10px; border-radius: 19px;
@@ -51,14 +71,42 @@
     button:hover:enabled { background: #ded4c6; }
     button:active:enabled { background: #d3c6b4; }
     button:disabled { opacity: .45; cursor: default; }
+    #explode-toggle {
+      min-width: 65px; padding-inline: 15px; color: #fff9f0; background: #5e4633; font-weight: 600;
+    }
+    #explode-toggle:hover:enabled { background: #4c3828; }
+    #explode-toggle:active:enabled { background: #402e22; }
+    #explode-range {
+      display: block; width: 100%; min-width: 0; height: 40px; margin: 0;
+      accent-color: #795a3e; cursor: ew-resize; touch-action: pan-y;
+    }
+    #explode-range:disabled { cursor: default; }
+    #explode-value { color: #514437; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
     .divider { height: 17px; width: 1px; margin: 0 2px; background: #6657473b; }
     #status, noscript p {
       position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
       padding: 10px 16px; max-width: 85%; width: max-content; border-radius: 16px;
       color: #453b31; background: #f3eee6f2; font-size: 14px; text-align: center;
     }
-    @media (max-width: 440px) { .hint { font-size: 12px; } button { min-width: 39px; height: 37px; } }
-    @media (max-width: 315px) { footer { align-items: flex-end; } .hint { max-width: 84px; line-height: 1.5; } }
+    @media (max-width: 680px) {
+      footer { grid-template: "disassembly disassembly" auto "gestures camera" auto / 1fr auto; gap: 7px 10px; }
+      .disassembly { width: 100%; max-width: 410px; justify-self: center; }
+      .hint { font-size: 12px; line-height: 1.5; }
+    }
+    @media (pointer: coarse) {
+      button { min-width: 44px; height: 44px; border-radius: 22px; }
+      #explode-range { height: 44px; }
+    }
+    @media (max-height: 460px) and (orientation: landscape) {
+      footer { bottom: max(7px, env(safe-area-inset-bottom)); }
+    }
+    @media (min-width: 460px) and (max-width: 680px) and (max-height: 460px) and (orientation: landscape) {
+      footer { grid-template: "disassembly camera" auto / minmax(190px, 340px) auto; justify-content: space-between; }
+      .hint {
+        position: fixed; top: max(clamp(18px, 4vw, 28px), env(safe-area-inset-top));
+        right: max(clamp(16px, 4.8vw, 32px), env(safe-area-inset-right));
+      }
+    }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -66,9 +114,20 @@
   <main>
     <h1>褐壳鸡蛋</h1>
     <div id="stage" aria-label="鸡蛋模型预览"></div>
+    <div id="part-labels" role="list" aria-label="鸡蛋结构" hidden>
+      <span role="listitem" data-part="ShellBlunt">蛋壳</span>
+      <span role="listitem" data-part="Membrane">壳膜</span>
+      <span role="listitem" data-part="Albumen">蛋白</span>
+      <span role="listitem" data-part="Yolk">蛋黄</span>
+    </div>
     <p id="status" role="status">正在载入模型…</p>
     <footer>
       <p class="hint" id="gestures">拖动旋转<span class="mouse"> · 滚轮缩放</span><span class="touch"> · 双指缩放</span></p>
+      <div class="disassembly" role="group" aria-label="鸡蛋拆解">
+        <button id="explode-toggle" type="button" aria-pressed="false" aria-controls="stage part-labels" disabled>拆解</button>
+        <input id="explode-range" type="range" min="0" max="100" step="1" value="0" aria-label="拆解程度" disabled>
+        <output id="explode-value" for="explode-range" aria-hidden="true">0%</output>
+      </div>
       <div class="tools" role="group" aria-label="调整视角">
         <button class="zoom" id="out" type="button" aria-label="缩小" title="缩小" disabled>−</button>
         <button class="zoom" id="in" type="button" aria-label="放大" title="放大" disabled>+</button>

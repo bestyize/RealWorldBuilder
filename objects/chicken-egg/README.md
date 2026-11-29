@@ -20,6 +20,8 @@
 参考图没有尺标。模型以长 58 毫米为基准，最大直径约 45.6 毫米，最宽处位于从钝端往窄端约 44% 的位置。根据侧面轮廓还原长轴方向的半径变化，未拍到的环向截面按近圆形推定。
 
 - [窗光预览](https://bestyize.github.io/RealWorldBuilder/objects/chicken-egg/preview.html)展示侧卧在桌上的鸡蛋和左侧窗光下的投影。[离线版](preview.html)可直接用浏览器打开。拖动旋转，使用滚轮或双指缩放，点击「复位」回到参考角度。
+- 点击「拆解」或[直接打开展开视图](preview.html#exploded)，拖动滑杆可停在任意开合程度。可分别查看两瓣蛋壳、钝端的壳膜、半透明的生蛋白和蛋黄。点击「合拢」收回所有部件。[查看完整拆解图](images/exploded.webp)。
+- [可拆解 GLB](anatomy.glb)和[结构 Blender 工程](anatomy.blend)包含五个可以单独选取的部件。内部按典型生鸡蛋建模，展开时的间距用于观察。
 - [GLB 模型](chicken-egg.glb)采用米制、Y 轴向上，包含一枚闭合蛋壳及内嵌贴图。
 - [Blender 工程](chicken-egg.blend)保留可编辑的环形网格、细分曲面、打包的贴图、参考相机和摄影棚。
 - [同角度对照](comparison.webp)左侧为参考图，右侧为重新导入 GLB 后的渲染。[查看单幅渲染](render.webp)。
@@ -30,5 +32,6 @@
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P objects/chicken-egg/create_model.py
+blender -b --factory-startup --python-exit-code 1 -P objects/chicken-egg/create_anatomy.py
 npm run build
 ```

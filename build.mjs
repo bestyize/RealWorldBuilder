@@ -22,7 +22,7 @@ function bundleScript(entry) {
     bundle: true,
     format: 'iife',
     minify: true,
-    loader: { '.jpg': 'dataurl' },
+    loader: { '.jpg': 'dataurl', '.glb': 'dataurl' },
     legalComments: 'inline',
     write: false,
   }).then(bundle => bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
