@@ -33,7 +33,7 @@ async function render(a){
   if(!await check(resolve(path,a.blend)))throw new Error(`${a.id}: missing ${a.blend}`);
   const adapter=a.adapter??'staticAdapter';
   const moduleName=adapter==='staticAdapter'?'static-adapter':adapter==='rabbitAdapter'?'rabbit-adapter':adapter==='terrestrialAdapter'?'terrestrial-adapter':'fish-adapters';
-  const runtime={id:a.id,name:a.name,variants:a.variants,modeLabel:a.modeLabel??(a.id==='white-clover'?'叶形':a.id==='citrus-swallowtail'?'角度':undefined),backgrounds};
+  const runtime={id:a.id,name:a.name,variants:a.variants,minimumFrameSize:a.minimumFrameSize,modeLabel:a.modeLabel??(a.id==='white-clover'?'叶形':a.id==='citrus-swallowtail'?'角度':undefined),backgrounds};
   const entry=`import {openAsset} from "./src/asset-pack/viewer.js"; import {${adapter}} from "./src/asset-pack/${moduleName}.js"; openAsset(${JSON.stringify(runtime)},${adapter});`;
   const [asset,code]=await Promise.all([
     webpModel(pathToFileURL(origin)),
@@ -63,7 +63,7 @@ ${a.notes}
   const legacy=keep?keep.split('\n'):[`# ${a.name}`];
   legacy.splice(1,0,'',entryDocs,'');
   await writeFile(filename,legacy.join('\n').replace(/\s+$/,'')+'\n');
-  const info={id:a.id,name:a.name,category:a.category,...(a.group?{group:a.group}:{}),files:{preview:a.preview,blender:a.blend,game:a.model,cover:'images/cover.webp',readme:'README.md'},gameNotes:a.notes,previewBytes:Buffer.byteLength(html),embeddedGlbBytes:asset.length};
+  const info={id:a.id,name:a.name,category:a.category,...(a.group?{group:a.group}:{}),files:{preview:a.preview,...(a.studio?{studioPreview:a.studio.file}:{}),blender:a.blend,game:a.model,cover:'images/cover.webp',readme:'README.md'},gameNotes:a.notes,previewBytes:Buffer.byteLength(html),embeddedGlbBytes:asset.length};
   await writeFile(resolve(path,'asset-pack.json'),JSON.stringify(info,null,2)+'\n');
   console.log(a.id,html.length,`${a.dir}/${a.preview}`);
 }
@@ -72,14 +72,18 @@ async function catalogue(){
   const categories=['鱼类','造景','静物','陆地'];
   const cards=await Promise.all(assets.map(async(a,i)=>{
     const cover=`${a.dir}/images/cover.webp`, preview=`${a.dir}/${a.preview}`;
+    const studio=a.studio && `${a.dir}/${a.studio.file}`;
     if(!await check(file(preview)))throw new Error('Build missing asset before making catalogue: '+a.id);
+    if(studio && !await check(file(studio)))throw new Error('Missing studio preview: '+a.id);
     if(!await check(file(cover)))throw new Error('Missing catalogue cover: '+a.id);
     const n=String(i+1).padStart(2,'0'), label=esc(a.name), cat=esc(a.group??a.category);
+    const primaryLabel=studio?esc(a.studio.label):'3D 预览', modelLabel=studio?'纯模型':'3D 预览';
+    const studioLink=studio?`<a href="${studio}" aria-label="${label} ${primaryLabel}">${primaryLabel}</a>`:'';
     return `<article class="card" data-category="${classes[a.category]}" data-search="${esc([a.name,a.id,a.category,a.group,a.aliases].filter(Boolean).join(' '))}">
-        <a class="plate ${classes[a.category]}-plate" href="${preview}" aria-label="打开${label} 3D 预览">
+        <a class="plate ${classes[a.category]}-plate" href="${studio??preview}" aria-label="打开${label} ${primaryLabel}">
           <img src="${cover}" alt="" loading="lazy" decoding="async"><span class="plate-index">${n} / ${cat}</span><span class="plate-arrow" aria-hidden="true"></span>
         </a>
-        <div class="card-info"><h3>${label}</h3><div class="card-links"><a href="${preview}" aria-label="${label} 3D 预览">3D 预览</a><a href="${repoDocs}${a.dir}/README.md" aria-label="${label} 资产说明">资产说明</a></div></div>
+        <div class="card-info"><h3>${label}</h3><div class="card-links">${studioLink}<a href="${preview}" aria-label="${label} ${modelLabel}">${modelLabel}</a><a href="${repoDocs}${a.dir}/README.md" aria-label="${label} 资产说明">资产说明</a></div></div>
       </article>`;
   }));
   const filter=(key,label,n)=>`<button type="button" data-filter="${key}" aria-pressed="${key==='all'}">${label} <span>${n}</span></button>`;

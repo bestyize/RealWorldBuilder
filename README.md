@@ -14,6 +14,7 @@
 | 鱼类 | [宝莲灯](fish/cardinal-tetra/README.md) | [在线打开](https://bestyize.github.io/RealWorldBuilder/fish/cardinal-tetra/asset-preview.html) |
 | 鱼类 | [斯氏鼠鱼](fish/sterbai-cory/README.md) | [在线打开](https://bestyize.github.io/RealWorldBuilder/fish/sterbai-cory/asset-preview.html) |
 | 静物 | [碎花垂耳兔](objects/plush-rabbit/README.md) | [在线打开](https://bestyize.github.io/RealWorldBuilder/objects/plush-rabbit/asset-preview.html) |
+| 静物 | [褐壳鸡蛋](objects/chicken-egg/README.md) | [窗光预览](https://bestyize.github.io/RealWorldBuilder/objects/chicken-egg/preview.html) · [纯模型](https://bestyize.github.io/RealWorldBuilder/objects/chicken-egg/asset-preview.html) |
 | 造景 | [暖米色浅砂床](scenes/riverbank/sand-bed/README.md) | [在线打开](https://bestyize.github.io/RealWorldBuilder/scenes/riverbank/sand-bed/preview.html) |
 | 造景 | [河卵石 · 五种变体](scenes/riverbank/river-pebbles/README.md) | [在线打开](https://bestyize.github.io/RealWorldBuilder/scenes/riverbank/river-pebbles/preview.html) |
 | 造景 | [茶褐分叉沉木](scenes/riverbank/driftwood/README.md) | [在线打开](https://bestyize.github.io/RealWorldBuilder/scenes/riverbank/driftwood/preview.html) |

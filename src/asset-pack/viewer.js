@@ -95,7 +95,7 @@ export async function openAsset(asset, adapter){
       if(hints.targetOffset)center.add(new THREE.Vector3().fromArray(hints.targetOffset));
       direction.fromArray(hints.direction??(hasAnimation?[.10,.14,1]:[.42,.36,1])).normalize();
       // Conservative framing when viewed by touch devices, wide fins or long tail bends.
-      const fit=Math.max(size.y,size.x/Math.max(.24,a),.24)/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+      const fit=Math.max(size.y,size.x/Math.max(.24,a),asset.minimumFrameSize??.24)/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
       const isSchool=modeBox.value==='school';
       const idleDistance=(hints.distance??0)*(isSchool||!hasAnimation?1:.66);
       let distance=Math.max(fit*1.28+size.z*.5,idleDistance);

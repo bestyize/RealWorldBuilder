@@ -1,0 +1,16 @@
+{
+  "id": "chicken-egg",
+  "name": "褐壳鸡蛋",
+  "category": "静物",
+  "files": {
+    "preview": "asset-preview.html",
+    "studioPreview": "preview.html",
+    "blender": "chicken-egg.blend",
+    "game": "chicken-egg.glb",
+    "cover": "images/cover.webp",
+    "readme": "README.md"
+  },
+  "gameNotes": "侧卧的褐壳鸡蛋，长 58 毫米，最宽处约 45.6 毫米。GLB 内嵌蛋壳的法线和粗糙度贴图。",
+  "previewBytes": 3212039,
+  "embeddedGlbBytes": 1614184
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#a49b8f">
+  <title>褐壳鸡蛋 · 3D 预览</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #302b25;
+      background: #a49b8f;
+    }
+    * { box-sizing: border-box; }
+    html, body, main { margin: 0; width: 100%; height: 100%; }
+    main {
+      position: relative; overflow: hidden; isolation: isolate;
+      background: radial-gradient(ellipse at 25% 57%, #aaa295, #a1988c 66%, #968d81 100%);
+    }
+    #stage, canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    canvas { cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
+    :focus-visible { outline: 2px solid #6c4326; outline-offset: 3px; }
+    canvas:focus-visible { outline-offset: -4px; }
+    h1 {
+      position: absolute; z-index: 1; top: max(clamp(18px, 4vw, 48px), env(safe-area-inset-top));
+      left: max(clamp(20px, 4.8vw, 66px), env(safe-area-inset-left)); margin: 0; pointer-events: none;
+      font: 500 clamp(23px, 3vw, 37px)/1.2 "STIX Two Text", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      letter-spacing: .08em;
+    }
+    footer {
+      position: absolute; inset: auto max(clamp(16px, 4.8vw, 66px), env(safe-area-inset-right))
+        max(clamp(19px, 4vw, 38px), env(safe-area-inset-bottom))
+        max(clamp(16px, 4.8vw, 66px), env(safe-area-inset-left));
+      display: flex; gap: 12px; align-items: center; justify-content: space-between; pointer-events: none;
+    }
+    .hint { margin: 0; font-size: 13px; font-weight: 450; }
+    .touch { display: none; }
+    @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
+    .tools {
+      display: flex; pointer-events: auto; padding: 3px; align-items: center; border-radius: 24px;
+      border: 1px solid #5c514333; background: #f3eee6e8;
+    }
+    button {
+      border: 0; min-width: 41px; height: 37px; padding: 0 10px; border-radius: 19px;
+      color: inherit; background: transparent; font: inherit; font-size: 13px; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button.zoom { font: 400 20px/1 "Inter", system-ui, sans-serif; }
+    button:hover:enabled { background: #ded4c6; }
+    button:active:enabled { background: #d3c6b4; }
+    button:disabled { opacity: .45; cursor: default; }
+    .divider { height: 17px; width: 1px; margin: 0 2px; background: #6657473b; }
+    #status, noscript p {
+      position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+      padding: 10px 16px; max-width: 85%; width: max-content; border-radius: 16px;
+      color: #453b31; background: #f3eee6f2; font-size: 14px; text-align: center;
+    }
+    @media (max-width: 440px) { .hint { font-size: 12px; } button { min-width: 39px; height: 37px; } }
+    @media (max-width: 315px) { footer { align-items: flex-end; } .hint { max-width: 84px; line-height: 1.5; } }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>褐壳鸡蛋</h1>
+    <div id="stage" aria-label="鸡蛋模型预览"></div>
+    <p id="status" role="status">正在载入模型…</p>
+    <footer>
+      <p class="hint" id="gestures">拖动旋转<span class="mouse"> · 滚轮缩放</span><span class="touch"> · 双指缩放</span></p>
+      <div class="tools" role="group" aria-label="调整视角">
+        <button class="zoom" id="out" type="button" aria-label="缩小" title="缩小" disabled>−</button>
+        <button class="zoom" id="in" type="button" aria-label="放大" title="放大" disabled>+</button>
+        <span class="divider" aria-hidden="true"></span>
+        <button id="reset" type="button" title="回到初始视角" disabled>复位</button>
+      </div>
+    </footer>
+    <noscript><style>#status{display:none}</style><p>请启用 JavaScript 查看三维模型。</p></noscript>
+  </main>
+  __MODEL_DATA__
+  <script>__BUNDLE_JS__</script>
+</body>
+</html>
