@@ -34,11 +34,11 @@
 
 在线预览点击即运行，不需要下载。需要离线使用时，进对应的资产包说明下载单文件 HTML。
 
-![龙鱼在山水客厅水族箱中游动](./docs/aquarium.gif)
+![朱红龙鱼在山水客厅桌面壁纸中游动](./docs/aquarium.gif)
 
-### 45 秒 macOS 桌面水族箱演示
+### 36 秒 macOS 桌面壁纸演示
 
-https://github.com/user-attachments/assets/458e246b-0db0-42d4-ad5e-4866ff1ede2e
+[打开完整视频（MP4）](./docs/aquarium-demo.mp4)
 
 实时 3D 展厅。可以观赏一条龙鱼和六条宝莲灯共游，也可以单独看鱼或打开碎花垂耳兔的 3D 预览。
 
