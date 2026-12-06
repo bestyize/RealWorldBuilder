@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#899eab">
+  <title>雷龙鱼 · 三维模型</title>
+  <style>
+    :root { color-scheme: light; color: #12272e; font: 15px/1.4 Inter, system-ui, "PingFang SC", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: linear-gradient(166deg, #788e9c, #93abb7 56%, #b7d0d4); }
+    main { height: 100vh; height: 100dvh; min-height: 300px; display: grid; grid-template-rows: auto minmax(90px,1fr) auto; }
+    header, footer { margin-inline: max(env(safe-area-inset-left),clamp(16px,4.5vw,76px)); }
+    header { padding: max(env(safe-area-inset-top),clamp(17px,3.4vh,40px)) 0 14px; border-bottom: 1px solid #19323d42; }
+    h1 { margin: 0; font: 600 clamp(25px,3vw,37px)/1.2 "STIX Two Text", "Songti SC", "Noto Serif CJK SC", serif; letter-spacing: .06em; }
+    #stage { position: relative; min-height: 0; }
+    canvas { width: 100%; height: 100%; position: absolute; inset: 0; display: block; cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
+    #status, noscript p { position: absolute; top: 45%; width: 100%; text-align: center; }
+    footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px 18px; padding: 13px 0 max(env(safe-area-inset-bottom),clamp(16px,3.4vh,38px)); border-top: 1px solid #19323d42; }
+    footer p { margin: 0; font-size: 13px; }
+    nav { display: flex; flex-wrap: wrap; gap: 3px; }
+    button { padding: 9px 14px; color: inherit; border: 1px solid transparent; background: transparent; border-radius: 22px; font-family: inherit; font-size: 14px; font-weight: 550; line-height: 1.25; cursor: pointer; }
+    button:enabled:hover { background: #effaff69; }
+    button[aria-pressed="true"] { background: #233e48; color: #f3f6f4; }
+    #swim { border-color: #36556080; }
+    button:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 2px solid #113f57; outline-offset: 3px; }
+    canvas:focus-visible { outline-offset: -4px; }
+    @media (pointer: coarse) { button { min-height: 44px; } }
+    @media (max-width: 700px) {
+      footer { justify-content: center; padding-top: 8px; gap: 3px 8px; }
+      footer p { flex-basis: 100%; text-align: center; margin-bottom: 3px; }
+      button { padding: 8px 10px; }
+    }
+    @media (max-height: 480px) { header { padding-block: 5px; } footer { padding-block: 4px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>雷龙鱼</h1></header>
+    <div id="stage">
+      <p id="status" role="status">正在载入模型…</p>
+      <noscript><style>#status{display:none}</style><p>启用 JavaScript 可查看模型。</p></noscript>
+    </div>
+    <footer>
+      <p>拖动旋转 · 滚轮或双指缩放</p>
+      <nav aria-label="模型视角">
+        <button type="button" data-view="side" disabled>照片视角</button>
+        <button type="button" data-view="oblique" disabled>斜侧</button>
+        <button type="button" data-view="front" disabled>正面</button>
+        <button type="button" data-view="top" disabled>俯视</button>
+        <button type="button" data-view="reverse" disabled>另一侧</button>
+      </nav>
+      <button id="swim" type="button" aria-pressed="false" disabled>播放游动</button>
+    </footer>
+  </main>
+  <div hidden>__MODEL_DATA__</div>
+  <script>
+    if (document.getElementById('model-data')) {
+      __BUNDLE_JS__
+    } else {
+      location.replace('preview.html' + location.search + location.hash);
+    }
+  </script>
+</body>
+</html>

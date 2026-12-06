@@ -81,6 +81,7 @@ await Promise.all([
   writePreview(blueGuppy, '蓝扇尾孔雀鱼', guppyModel),
   writePreview(blueGuppy, '孔雀鱼群', guppyModel, 'school-preview'),
   writePreview(vermilionArowana, '朱红龙鱼', vermilionModel),
+  writeStandalonePreview('./fish/snakehead', 'snakehead.glb'),
   writeStandalonePreview('./objects/plush-rabbit', 'plush-rabbit.glb', webpModel),
   writeStandalonePreview('./objects/chicken-egg', 'chicken-egg.glb'),
   writeStandalonePreview('./games/whale-girl', 'dafeiyu-maid.glb'),
