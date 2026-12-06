@@ -40,6 +40,10 @@
 
 [打开完整视频（MP4）](./docs/aquarium-demo.mp4)
 
+在线观看：[https://chat.xiangban.xyz/?tab=gallery&exhibit=arowana](https://chat.xiangban.xyz/?tab=gallery&exhibit=arowana)
+
+壁纸工具：[https://xiaban.xyz/desktop](https://xiaban.xyz/desktop)
+
 实时 3D 展厅。可以观赏一条龙鱼和六条宝莲灯共游，也可以单独看鱼或打开碎花垂耳兔的 3D 预览。
 
 [打开 GitHub Pages](https://bestyize.github.io/RealWorldBuilder/)
