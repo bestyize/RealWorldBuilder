@@ -384,25 +384,61 @@ def animate(rig):
     inv = {b.name: b.bone.matrix_local.to_quaternion().inverted() for b in rig.pose.bones}
     up = Vector((0, 0, 1))
     forward = Vector((1, 0, 0))
-    for frame in range(1, 74, 2):
-        phase = 0 if frame in (1, 73) else math.tau * (frame - 1) / 72
-        shift = math.sin(phase) ** 2
-        for i, (name, _, _, degrees) in enumerate(SPINE[1:], 1):
+
+    def key_pose(frame, spine_angles, sweep, lift):
+        for (name, _, _, _), yaw in zip(SPINE[1:], spine_angles):
             b = rig.pose.bones[name]
-            b.rotation_quaternion = Quaternion(
-                inv[name] @ up, math.radians(degrees) * math.sin(phase - 0.15 * i * shift)
-            )
+            b.rotation_quaternion = Quaternion(inv[name] @ up, yaw)
             b.keyframe_insert("rotation_quaternion", frame=frame, group=name)
-        sweep = 0.092 * math.sin(phase + 0.29 * shift)
-        lift = 0.11 * math.sin(phase - 0.48 * shift)
         for side, name in ((1, "Pectoral.L"), (-1, "Pectoral.R")):
             b = rig.pose.bones[name]
             b.rotation_quaternion = Quaternion(inv[name] @ up, side * sweep) @ Quaternion(
                 inv[name] @ forward, side * lift
             )
             b.keyframe_insert("rotation_quaternion", frame=frame, group=name)
-    rig.animation_data.action.name = "Snakehead | Gentle swim"
-    rig.animation_data.action.use_cyclic = True
+
+    for frame in range(1, 74, 2):
+        phase = 0 if frame in (1, 73) else math.tau * (frame - 1) / 72
+        shift = math.sin(phase) ** 2
+        angles = [math.radians(degrees) * math.sin(phase - 0.15 * i * shift)
+                  for i, (_, _, _, degrees) in enumerate(SPINE[1:], 1)]
+        key_pose(frame, angles, 0.092 * math.sin(phase + 0.29 * shift),
+                 0.11 * math.sin(phase - 0.48 * shift))
+
+    animation = rig.animation_data
+    gentle = animation.action
+    gentle.name = "Snakehead | Gentle swim"
+    gentle.use_cyclic = True
+    gentle_slot = animation.action_slot
+    animation.action = None
+
+    for frame in range(1, 98, 2):
+        cycle = math.tau * ((frame - 1) % 96) / 96
+        effort = float(smoothstep(0.035, 0.72, (1 - math.cos(cycle)) / 2))
+        beat = 3 * cycle - 0.46 * math.sin(cycle)
+        # Target the tangent of each body section. The joint stores the turn
+        # relative to its parent, so the tail lags the shoulder without winding up.
+        angles = []
+        previous = 0
+        for i in range(1, len(SPINE)):
+            along = i / (len(SPINE) - 1)
+            yaw = math.radians(34) * along ** 1.5 * effort * math.sin(beat - 3.7 * along)
+            angles.append(yaw - previous)
+            previous = yaw
+        sweep = (0.13 - 0.06 * effort) * math.sin(2 * cycle)
+        lift = 0.055 * math.sin(2 * cycle - 0.30 * math.sin(cycle))
+        key_pose(frame, angles, sweep, lift)
+
+    cruise = animation.action
+    cruise.name = "Snakehead | Slow cruise"
+    cruise.use_cyclic = True
+    track = animation.nla_tracks.new()
+    track.name = cruise.name
+    strip = track.strips.new(cruise.name, 1, cruise)
+    strip.action_slot = animation.action_slot
+    track.mute = True
+    animation.action = gentle
+    animation.action_slot = gentle_slot
     scene.frame_set(1)
 
 
@@ -493,6 +529,7 @@ def main():
         export_tangents=True,
         export_animations=True,
         export_animation_mode="ACTIONS",
+        export_frame_range=False,
         export_anim_slide_to_zero=True,
     )
     bpy.ops.object.select_all(action="DESELECT")
